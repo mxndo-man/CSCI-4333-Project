@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Create account | Chronus</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script src="app.js?v=6" defer></script>
+  </head>
+  <body class="login-page">
+    <main class="login-layout">
+      <section class="login-panel" aria-labelledby="signup-title">
+        <a class="back-link" href="index.html">&lt; Back to Chronus</a>
+        <div class="login-form-wrap">
+          <p class="eyebrow eyebrow-dark">Chronus account</p>
+          <h1 id="signup-title">Create account</h1>
+          <p class="login-intro">Create a demo account to explore the prototype.</p>
+          <form class="login-form" id="signup-form">
+            <label for="display-name">Display name</label>
+            <input id="display-name" name="displayName" autocomplete="name" required>
+            <label for="signup-email">Email address</label>
+            <input id="signup-email" name="email" type="email" autocomplete="email" required>
+            <label for="signup-password">Password</label>
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+            <button class="button button-dark login-submit" type="submit">Create demo account</button>
+            <p class="form-status" id="signup-status" role="status" aria-live="polite"></p>
+          </form>
+          <p class="signup-prompt">Already registered? <a href="login.html">Log in</a></p>
+          <p class="auth-notice">Demo only. Account details are not sent to a server.</p>
+        </div>
+        <footer class="login-footer"><a href="index.html">Chronus</a></footer>
+      </section>
+    </main>
+  </body>
+</html>

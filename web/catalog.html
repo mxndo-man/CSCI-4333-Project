@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Browse watches | Chronus</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script src="app.js?v=7" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="index.html" aria-label="Chronus home">Chronus</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="account.html?view=wishlist">Wishlist</a>
+        <a href="account.html?view=cart">Cart <span data-cart-count>0</span></a>
+        <a href="account.html?view=collection">Collection</a>
+      </nav>
+      <a class="header-signin" href="login.html">Log in</a>
+    </header>
+
+    <main>
+      <section class="collection-section catalog-page" aria-labelledby="collection-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow eyebrow-dark">Watch catalogue</p>
+            <h1 id="collection-title">Browse watches</h1>
+          </div>
+          <p class="section-note">Browse as a guest. Sign in to manage your collection or save a watch.</p>
+        </div>
+        <div class="browse-wireframe">
+          <form class="filter-wireframe" id="watch-filters">
+            <strong>Search filters</strong>
+            <label for="watch-search">Brand or model</label>
+            <input class="wire-input" id="watch-search" name="search" type="search" placeholder="Search watches">
+            <label for="brand-filter">Brand</label>
+            <select class="wire-input" id="brand-filter" name="brand"><option value="">All brands</option></select>
+            <label for="movement-filter">Movement</label>
+            <select class="wire-input" id="movement-filter" name="movement"><option value="">All movements</option></select>
+            <label for="type-filter">Classification</label>
+            <select class="wire-input" id="type-filter" name="classification"><option value="">All types</option></select>
+            <label for="case-size-min">Case size (mm)</label>
+            <div class="range-inputs"><input class="wire-input" id="case-size-min" name="caseSizeMin" type="number" min="1" placeholder="Min"><input class="wire-input" id="case-size-max" name="caseSizeMax" type="number" min="1" placeholder="Max"></div>
+            <label for="case-material-filter">Case material</label>
+            <select class="wire-input" id="case-material-filter" name="caseMaterial"><option value="">Any case material</option></select>
+            <label for="band-material-filter">Band material</label>
+            <select class="wire-input" id="band-material-filter" name="bandMaterial"><option value="">Any band material</option></select>
+            <label for="dial-filter">Dial colour</label>
+            <select class="wire-input" id="dial-filter" name="dialColour"><option value="">Any dial colour</option></select>
+            <label for="complication-filter">Complication</label>
+            <select class="wire-input" id="complication-filter" name="complication"><option value="">Any complication</option></select>
+            <label for="sort-order">Sort by</label>
+            <select class="wire-input" id="sort-order" name="sort"><option value="brand">Brand A-Z</option><option value="model">Model A-Z</option><option value="size">Case size</option><option value="price">Price</option></select>
+            <button class="wire-button" type="reset">Clear filters</button>
+          </form>
+          <div class="results-wireframe">
+            <div class="results-heading"><strong>Watch results</strong><span data-result-count>Loading...</span></div>
+            <div class="watch-results" id="watch-results" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark" href="index.html">Chronus</a>
+      <span>Watch database project</span>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>Sign in | Chronus</title>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script src="app.js?v=6" defer></script>
+  </head>
+  <body class="login-page">
+    <main class="login-layout">
+      <section class="login-panel" aria-labelledby="login-title">
+        <a class="back-link" href="index.html">&lt; Back to Chronus</a>
+        <div class="login-form-wrap">
+          <p class="eyebrow eyebrow-dark">Welcome</p>
+          <h1 id="login-title">Log in</h1>
+          <p class="login-intro">Enter your account details.</p>
+          <form class="login-form" id="login-form">
+            <label for="email">Email address</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+            <div class="password-label-row">
+              <label for="password">Password</label>
+              <a class="form-help" href="#password-help" data-password-help>Forgot password</a>
+            </div>
+            <div class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="8">
+            </div>
+            <button class="button button-dark login-submit" type="submit">Log in</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+          <p class="signup-prompt">New user? <a href="signup.html">Create an account</a></p>
+          <p class="auth-notice">Demo only. No credentials are sent or stored.</p>
+        </div>
+        <footer class="login-footer"><a href="index.html">Chronus</a></footer>
+      </section>
+    </main>
+  </body>
+</html>
