@@ -154,6 +154,21 @@ Log in with the accounts in **[DEMO_CREDENTIALS.md](DEMO_CREDENTIALS.md)** (pass
 - **Cancel order:** open the order → Cancel. The watch goes back to its seller and is relisted.
 - **Admin:** as Admin, `/admin` → *Import catalogue (API)* adds Grand Seiko and Longines models. Deleting a brand that still has models is refused.
 
-### Automated check
+## 5. Tests
+
+### Unit tests (no database needed)
+
+```bash
+npm test
+```
+
+**Vitest** tests in `tests/unit/` cover every server module: validation, auth (password hashing, signed sessions, rate limiting, password reset), checkout and cancel, listing and inventory rules, deletes and admin checks, and the catalogue import. The database is mocked, so they run in a few seconds.
+
+- `npm run test:watch` re-runs the tests on every file save.
+- `npm run test:coverage` shows coverage per file and fails if it drops below 85% of lines. It also writes an HTML report to `coverage/`.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the type check and the unit tests on every push and pull request.
+
+### Integration test (real database)
 
 With the app running, `npm run smoke` runs every task above through the API, including two buyers racing for the same watch (exactly one wins). It changes data, so run `npm run db:reset` afterwards.
