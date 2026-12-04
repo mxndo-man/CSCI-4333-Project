@@ -60,6 +60,8 @@ src/components/         Small shared UI pieces (JsonForm, ActionButton, …)
 🔒 = guests are redirected to `/login`.
 
 ---
+## Deploying Locally
+Note: not needed, already deployed at https://chronos-marketplace-final.vercel.app/.
 
 ## 1. Create the free database (TiDB Cloud Starter)
 
@@ -109,14 +111,6 @@ Open <http://localhost:3000>. `http://localhost:3000/api/health` should say `{"d
 
 Using a local MySQL 8 instead? Leave `DB_SSL` empty and point `DB_HOST` at it.
 
-## 3. Deploy to Vercel (free)
-
-1. Push this repository to GitHub and import it at <https://vercel.com/new> (framework: Next.js, no build settings to change).
-2. In the Vercel project go to **Settings → Environment Variables** and add, for Production (and Preview if you use it):
-   `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL`, `SESSION_SECRET`
-   (optional: `DB_SSL_CA`, `CATALOG_API_BASE_URL`, `CATALOG_API_KEY`).
-3. **Deploy** (or Redeploy after adding variables), then open `https://<your-app>.vercel.app/api/health`.
-
 ### Security notes
 
 - No secret is in the code. All of them are read on the server with `process.env`, and none use the `NEXT_PUBLIC_` prefix, so they never reach the browser. `.env`, `.env.local` and `.env*.local` are git-ignored.
@@ -128,7 +122,8 @@ Using a local MySQL 8 instead? Leave `DB_SSL` empty and point `DB_HOST` at it.
 
 ---
 
-## 4. Grader walkthrough — 3 retrieval + 3 update tasks
+
+## 3. Grader walkthrough — 3 retrieval + 3 update tasks
 
 Log in with the accounts in **[DEMO_CREDENTIALS.md](DEMO_CREDENTIALS.md)** (password `Chronos#2026` for all). To start from a clean state: `npm run db:reset`.
 
@@ -154,7 +149,7 @@ Log in with the accounts in **[DEMO_CREDENTIALS.md](DEMO_CREDENTIALS.md)** (pass
 - **Cancel order:** open the order → Cancel. The watch goes back to its seller and is relisted.
 - **Admin:** as Admin, `/admin` → *Import catalogue (API)* adds Grand Seiko and Longines models. Deleting a brand that still has models is refused.
 
-## 5. Tests
+## 4. Tests
 
 ### Unit tests (no database needed)
 
