@@ -65,9 +65,20 @@ function checkDisplayName(raw: unknown): string {
 
 // shortcut: in-memory per serverless instance, so limits are per instance; move to Redis/Upstash for strict global limits.
 const hits = new Map<string, { count: number; reset: number }>();
+let nextPruneAt = 0;
+
+function pruneExpiredRateLimits(now: number): void {
+  //prune at most once per minute so normal login traffic does not scan the map repeatedly.
+  if (now < nextPruneAt) return;
+  for (const [key, entry] of hits) {
+    if (entry.reset < now) hits.delete(key);
+  }
+  nextPruneAt = now + 60_000;
+}
 
 export function rateLimit(key: string, limit: number, windowMs: number): void {
   const now = Date.now();
+  pruneExpiredRateLimits(now);
   const entry = hits.get(key);
   if (!entry || entry.reset < now) {
     hits.set(key, { count: 1, reset: now + windowMs });
