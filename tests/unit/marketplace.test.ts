@@ -97,12 +97,22 @@ describe("placeOrder", () => {
 
     const writes = sqlCalls(exec);
     expect(writes[0]).toContain("INSERT INTO orders");
-    for (const id of [4, 9]) {
-      expect(exec).toHaveBeenCalledWith(expect.stringContaining("INSERT INTO orderItem"), [77, id, expect.any(Number)], expect.anything());
-      expect(exec).toHaveBeenCalledWith(expect.stringContaining("status = 'sold'"), [id], expect.anything());
-      expect(exec).toHaveBeenCalledWith(expect.stringContaining("DELETE FROM cartItem WHERE listingId = ?"), [id], expect.anything());
-    }
-    expect(exec).toHaveBeenCalledWith(expect.stringContaining("UPDATE watchInventory SET userId = ?"), [1, 104], expect.anything());
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining("INSERT INTO orderItem (orderId, listingId, salePrice) VALUES (?, ?, ?), (?, ?, ?)"),
+      [77, 4, 160, 77, 9, 240],
+      expect.anything(),
+    );
+    expect(exec).toHaveBeenCalledWith(expect.stringContaining("status = 'sold'"), [[4, 9]], expect.anything());
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining("DELETE FROM cartItem WHERE listingId IN (?)"),
+      [[4, 9]],
+      expect.anything(),
+    );
+    expect(exec).toHaveBeenCalledWith(
+      expect.stringContaining("UPDATE watchInventory SET userId = ?"),
+      [1, [104, 109]],
+      expect.anything(),
+    );
   });
 
   it("runs every write inside one transaction", async () => {
