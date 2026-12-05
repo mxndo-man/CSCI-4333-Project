@@ -48,6 +48,9 @@ CREATE TABLE watchType (
     bandMaterial    VARCHAR(50),
     dialColour      VARCHAR(50),
     UNIQUE (brandId, model),
+    --speed up catalogue joins and brand/movement filters
+    INDEX idx_watchType_brand (brandId),
+    INDEX idx_watchType_movement (movementId),
     FOREIGN KEY (brandId)    REFERENCES brand(brandId),
     FOREIGN KEY (movementId) REFERENCES movement(movementId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -84,6 +87,7 @@ CREATE TABLE watchInventory (
     yearOfProd      SMALLINT,
     watchCondition  VARCHAR(50),           -- "condition" is reserved in MySQL
     serialNum       VARCHAR(50) NOT NULL UNIQUE,
+    INDEX idx_watchInventory_owner_model (userId, watchId),
     FOREIGN KEY (userId)  REFERENCES users(userId),
     FOREIGN KEY (watchId) REFERENCES watchType(watchId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -99,6 +103,9 @@ CREATE TABLE listing (
     status        ENUM('active','sold','removed') NOT NULL DEFAULT 'active',
     listedAt      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_listing_status (status, listedAt),
+    INDEX idx_listing_inventory_status (inventoryId, status),
+    INDEX idx_listing_seller_status (sellerId, status),
+    INDEX idx_listing_status_price (status, askingPrice),
     FOREIGN KEY (inventoryId) REFERENCES watchInventory(inventoryId),
     FOREIGN KEY (sellerId)    REFERENCES users(userId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -108,6 +115,7 @@ CREATE TABLE wishlistItem (
     listingId  INT NOT NULL,
     addedAt    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (userId, listingId),
+    INDEX idx_wishlist_listing (listingId),
     FOREIGN KEY (userId)    REFERENCES users(userId),
     FOREIGN KEY (listingId) REFERENCES listing(listingId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -122,6 +130,7 @@ CREATE TABLE cartItem (
     cartId     INT NOT NULL,
     listingId  INT NOT NULL,
     PRIMARY KEY (cartId, listingId),
+    INDEX idx_cartItem_listing (listingId),
     FOREIGN KEY (cartId)    REFERENCES cart(cartId),
     FOREIGN KEY (listingId) REFERENCES listing(listingId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -139,6 +148,7 @@ CREATE TABLE orders (
     shipZip       VARCHAR(10),
     shipCountry   VARCHAR(100) NOT NULL,
     createdAt     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_orders_user_created (userId, createdAt),
     FOREIGN KEY (userId) REFERENCES users(userId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

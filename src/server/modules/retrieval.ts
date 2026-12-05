@@ -1,6 +1,7 @@
 import "server-only";
 import { fail } from "../http";
 import { one, rows, type Conn, type Row } from "./db";
+import { cached } from "./cache";
 
 // DataRetrieval set. Nothing here ever selects userPassword or bankId for output.
 
@@ -69,14 +70,33 @@ export async function getInventory(userId: number): Promise<Row[]> {
 }
 
 export async function getListingDetails(listingId: number, conn?: Conn): Promise<Row | null> {
-  const listing = await one(`${LISTING_SELECT} WHERE l.listingId = ?`, [listingId], conn);
-  if (listing) listing.complications = await getWatchComplications(listing.watchId);
+  // Joining complications here avoids a separate query after loading the listing.
+  const rowsFound = await rows<Row>(
+    `${LISTING_SELECT.replace("SELECT", "SELECT c.complicationId, c.complicationName,")}
+     LEFT JOIN watchTypeComplication wtc ON wtc.watchId = wt.watchId
+     LEFT JOIN complication c ON c.complicationId = wtc.complicationId
+     WHERE l.listingId = ?
+     ORDER BY c.complicationName`,
+    [listingId],
+    conn,
+  );
+  if (!rowsFound.length) return null;
+
+  const listing = { ...rowsFound[0] };
+  listing.complications = rowsFound
+    .filter((row) => row.complicationId != null)
+    .map((row) => ({ complicationId: row.complicationId, complicationName: row.complicationName }));
+  delete listing.complicationId;
+  delete listing.complicationName;
   return listing;
 }
 
-export const getBrands = () => rows("SELECT * FROM brand ORDER BY brandName");
-export const getMovements = () => rows("SELECT * FROM movement ORDER BY moveType, moveSubType");
-export const getComplications = () => rows("SELECT * FROM complication ORDER BY complicationName");
+export const getBrands = () => cached("brands", 60_000, () =>
+  rows("SELECT * FROM brand ORDER BY brandName"));
+export const getMovements = () => cached("movements", 60_000, () =>
+  rows("SELECT * FROM movement ORDER BY moveType, moveSubType"));
+export const getComplications = () => cached("complications", 60_000, () =>
+  rows("SELECT * FROM complication ORDER BY complicationName"));
 
 export async function getWishlist(userId: number): Promise<Row[]> {
   return rows(`${LISTING_SELECT.replace("SELECT", "SELECT w.addedAt,")}

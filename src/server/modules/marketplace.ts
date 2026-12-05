@@ -2,9 +2,10 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { fail } from "../http";
 import { exec, one, rows, withTransaction, type Row } from "./db";
+import { cached } from "./cache";
 import { LISTING_SELECT } from "./retrieval";
 import {
-  createOrder, createOrderItem, transferInventoryOwnership, updateOrderStatus, validateShipping,
+  createOrder, transferInventoryOwnership, updateOrderStatus, validateShipping,
 } from "./modification";
 import { CONDITIONS, generateConfirmNum, validateCart, validateEmail, validateNotOwnListing } from "./validation";
 
@@ -50,18 +51,29 @@ export async function getActiveListings(f: ListingFilters = {}, limit = 60): Pro
 const CATALOG_SELECT = `
   SELECT wt.watchId, wt.model, wt.classification, wt.caseSize, wt.caseMaterial, wt.dialColour,
          b.brandName, m.moveType, m.moveSubType,
-         (SELECT GROUP_CONCAT(c.complicationName ORDER BY c.complicationName SEPARATOR ', ')
-            FROM watchTypeComplication x JOIN complication c ON c.complicationId = x.complicationId
-            WHERE x.watchId = wt.watchId) AS complications,
-         (SELECT COUNT(*) FROM listing l JOIN watchInventory wi ON wi.inventoryId = l.inventoryId
-            WHERE wi.watchId = wt.watchId AND l.status = 'active') AS activeListings,
-         (SELECT MIN(l.askingPrice) FROM listing l JOIN watchInventory wi ON wi.inventoryId = l.inventoryId
-            WHERE wi.watchId = wt.watchId AND l.status = 'active') AS fromPrice
+         COALESCE(cs.complications, '') AS complications,
+         COALESCE(ls.activeListings, 0) AS activeListings,
+         ls.fromPrice
   FROM watchType wt
   JOIN brand b    ON b.brandId = wt.brandId
-  JOIN movement m ON m.movementId = wt.movementId`;
+  JOIN movement m ON m.movementId = wt.movementId
+  LEFT JOIN (SELECT wtc.watchId,
+           GROUP_CONCAT(c.complicationName ORDER BY c.complicationName SEPARATOR ', ') AS complications
+    FROM watchTypeComplication wtc
+    JOIN complication c ON c.complicationId = wtc.complicationId
+    GROUP BY wtc.watchId
+  ) cs ON cs.watchId = wt.watchId
+  LEFT JOIN (SELECT wi.watchId,
+           COUNT(*) AS activeListings,
+           MIN(l.askingPrice) AS fromPrice
+    FROM listing l
+    JOIN watchInventory wi ON wi.inventoryId = l.inventoryId
+    WHERE l.status = 'active'
+    GROUP BY wi.watchId
+  ) ls ON ls.watchId = wt.watchId`;
 
-export const getWatchTypes = () => rows(`${CATALOG_SELECT} ORDER BY b.brandName, wt.model`);
+export const getWatchTypes = () => cached("watchTypes", 60_000, () =>
+  rows(`${CATALOG_SELECT} ORDER BY b.brandName, wt.model`));
 
 /** Searches brand, model, classification, materials, dial colour and complication names. */
 export async function searchWatchTypes(q = "", complicationId?: string): Promise<Row[]> {
@@ -132,12 +144,20 @@ export async function placeOrder(userId: number, input: Record<string, unknown>)
     const confirmNum = await generateConfirmNum(conn);
     const orderId = await createOrder(conn, userId, confirmNum, confirmEmail, ship);
 
-    for (const item of items) {
-      await createOrderItem(conn, orderId, item.listingId, Number(item.askingPrice));
-      await exec("UPDATE listing SET status = 'sold' WHERE listingId = ?", [item.listingId], conn);
-      await transferInventoryOwnership(conn, item.inventoryId, userId);
-      await exec("DELETE FROM cartItem WHERE listingId = ?", [item.listingId], conn); // from every cart
-    }
+    // Batch the transaction writes instead of issuing one listing/order-item query per cart item.
+    const listingIds = items.map((item) => item.listingId);
+    const inventoryIds = [...new Set(items.map((item) => item.inventoryId))];
+    const orderItemParams = items.flatMap((item) => [orderId, item.listingId, Number(item.askingPrice)]);
+    const orderItemPlaceholders = items.map(() => "(?, ?, ?)").join(", ");
+
+    await exec(
+      `INSERT INTO orderItem (orderId, listingId, salePrice) VALUES ${orderItemPlaceholders}`,
+      orderItemParams,
+      conn,
+    );
+    await exec("UPDATE listing SET status = 'sold' WHERE listingId IN (?)", [listingIds], conn);
+    await exec("UPDATE watchInventory SET userId = ? WHERE inventoryId IN (?)", [userId, inventoryIds], conn);
+    await exec("DELETE FROM cartItem WHERE listingId IN (?)", [listingIds], conn); // from every cart
     return { orderId, confirmNum, total, paymentId: payment.paymentId, items };
   });
 
